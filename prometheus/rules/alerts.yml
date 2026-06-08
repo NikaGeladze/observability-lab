@@ -1,0 +1,33 @@
+groups:
+  - name: demo_app_alerts
+    interval: 30s
+    rules:
+      # CRITICAL: error rate > 5 per minute
+      - alert: HighErrorRate
+        expr: rate(app_errors_total[1m]) * 60 > 5
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CRITICAL — High error rate on demo-app"
+          description: "Error rate is {{ printf \"%.2f\" $value }} errors/min (threshold: 5/min). Immediate attention required."
+
+      # WARNING: error rate > 2 per minute (early warning)
+      - alert: ElevatedErrorRate
+        expr: rate(app_errors_total[1m]) * 60 > 2
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "WARNING — Elevated error rate on demo-app"
+          description: "Error rate is {{ printf \"%.2f\" $value }} errors/min (threshold: 2/min)."
+
+      # App down alert
+      - alert: DemoAppDown
+        expr: up{job="demo-app"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "CRITICAL — demo-app is DOWN"
+          description: "demo-app has been unreachable for more than 30 seconds."
